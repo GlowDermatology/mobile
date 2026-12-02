@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glow_derma/app/providers.dart';
 import 'package:glow_derma/app/theme/gd_theme.dart';
+import 'package:glow_derma/app/theme/gd_palettes.dart';
 import 'package:glow_derma/core/i18n/tr.dart';
 import 'package:glow_derma/core/network/json.dart';
 import 'package:glow_derma/core/network/page.dart';
@@ -239,6 +240,8 @@ Future<GoRouter> pumpApp(
   required String initial,
   required List<RouteBase> routes,
   double height = 844,
+  Brightness brightness = Brightness.light,
+  GdPalette? palette,
 }) async {
   tester.view.physicalSize = Size(390, height) * 3;
   tester.view.devicePixelRatio = 3;
@@ -255,7 +258,7 @@ Future<GoRouter> pumpApp(
         ),
       ],
       child: MaterialApp.router(
-        theme: buildTheme(Brightness.light),
+        theme: buildTheme(brightness, palette: palette),
         locale: const Locale('uz'),
         supportedLocales: const [Locale('uz'), Locale('ru'), Locale('en')],
         localizationsDelegates: const [

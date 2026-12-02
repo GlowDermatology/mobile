@@ -82,8 +82,10 @@ delivery with `POST me/notifications/ack/`. Without Firebase the inbox still wor
 
 ## Design system
 
-`lib/app/theme/` mirrors the website's tokens (`frontend/src/app/globals.css`): gold/ink/surface palette in light
-and dark, Cormorant Garamond for display sizes and Manrope for text, 8/12/20 px radii. Shared widgets are in
+`lib/app/theme/gd_palettes.dart` defines the mobile color presets as light/dark pairs. Add variants to
+`gdPalettes` to expose them in Settings. The selected preset (`gd.palette`) and brightness (`gd.theme`)
+are separate device preferences. `GdColors` feeds both Material and custom widgets. The mobile app uses
+Cormorant Garamond for display sizes, Manrope for text, and 8/12/20 px radii. Shared widgets are in
 `lib/core/widgets/`. Strings: `Tr('uz', 'ru', 'en')` constants per feature; texts the server renders (statuses,
 errors, ledger lines) are shown as they come, in the language sent in `Accept-Language`.
 

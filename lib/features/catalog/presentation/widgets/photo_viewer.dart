@@ -104,14 +104,15 @@ class _PhotoViewerState extends State<PhotoViewer> {
   Widget build(BuildContext context) {
     final images = widget.images;
     final count = images.length;
-    const onDark = Colors.white;
+    final c = context.gd;
+    final onDark = c.onMedia;
     final caption = Theme.of(context).textTheme.bodyMedium
         ?.copyWith(color: onDark.withValues(alpha: 0.72));
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: const Color(0xFF0E0C0B),
+        backgroundColor: c.mediaBackground,
         body: SafeArea(
           child: Column(
             children: [
@@ -129,7 +130,7 @@ class _PhotoViewerState extends State<PhotoViewer> {
                           }),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: onDark,
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
@@ -158,7 +159,7 @@ class _PhotoViewerState extends State<PhotoViewer> {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.close_rounded,
                                   color: onDark,
                                   size: 20,
@@ -166,7 +167,7 @@ class _PhotoViewerState extends State<PhotoViewer> {
                                 const SizedBox(width: 6),
                                 Text(
                                   Strings.close.of(context),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: onDark,
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
@@ -274,9 +275,7 @@ class _PhotoViewerState extends State<PhotoViewer> {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
-                                color: current
-                                    ? context.gd.gold
-                                    : Colors.transparent,
+                                color: current ? onDark : Colors.transparent,
                                 width: 2,
                               ),
                             ),

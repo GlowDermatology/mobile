@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 
-/// Design tokens of the Glow Derma design system, mirrored from
-/// `frontend/src/app/globals.css` (`--gd-*`) so the app and the website match.
+/// Semantic colors for Flutter controls and Glow Derma widgets.
 @immutable
 class GdColors extends ThemeExtension<GdColors> {
   const GdColors({
-    required this.gold,
-    required this.goldInk,
-    required this.goldSoft,
-    required this.onGold,
+    required this.primary,
+    required this.accentInk,
+    required this.selectionTint,
+    required this.onPrimary,
     required this.surface,
     required this.surfaceRaised,
     required this.ink,
@@ -31,9 +30,19 @@ class GdColors extends ThemeExtension<GdColors> {
     required this.warning,
     required this.warningSoft,
     required this.scrim,
+    required this.onDanger,
+    required this.shadow,
+    this.solidNavSelection = false,
+    this.logoBackgroundOverride,
+    this.logoMarkOverride,
+    this.bannerOverlayOverride,
+    this.bannerOverlayStartAlpha = 0.80,
+    this.onAccentOverride,
+    this.mediaBackground = const Color(0xFF101B17),
+    this.onMedia = const Color(0xFFEAF6EF),
   });
 
-  final Color gold, goldInk, goldSoft, onGold;
+  final Color primary, accentInk, selectionTint, onPrimary;
   final Color surface, surfaceRaised, ink, inkMuted, line, lineStrong;
   final Color nav, navInk, navInkMuted, banner, bannerInk, bannerInkSoft;
   final Color imageWell, skeleton;
@@ -45,64 +54,25 @@ class GdColors extends ThemeExtension<GdColors> {
       warning,
       warningSoft,
       scrim;
+  final Color onDanger, shadow, mediaBackground, onMedia;
+  final bool solidNavSelection;
+  final Color? logoBackgroundOverride, logoMarkOverride, bannerOverlayOverride;
+  final Color? onAccentOverride;
+  final double bannerOverlayStartAlpha;
 
-  static const light = GdColors(
-    gold: Color(0xFFC9A24B),
-    goldInk: Color(0xFF9A7424),
-    goldSoft: Color(0xFFF6EBD0),
-    onGold: Color(0xFF2A2418),
-    surface: Color(0xFFFBF8F2),
-    surfaceRaised: Color(0xFFFFFFFF),
-    ink: Color(0xFF2A2418),
-    inkMuted: Color(0xFF7A705D),
-    line: Color(0xFFEAE3D3),
-    lineStrong: Color(0xFF7A705D),
-    nav: Color(0xFF2B2620),
-    navInk: Color(0xFFF6EBD0),
-    navInkMuted: Color(0xFFA39882),
-    banner: Color(0xFF2B2620),
-    bannerInk: Color(0xFFC9A24B),
-    bannerInkSoft: Color(0xFFF6EBD0),
-    imageWell: Color(0xFFF3EDE1),
-    skeleton: Color(0xFFECE5D6),
-    success: Color(0xFF4E9A6B),
-    successSoft: Color(0x1F4E9A6B),
-    danger: Color(0xFFD64545),
-    dangerStrong: Color(0xFFC93B3B),
-    dangerSoft: Color(0x1FD64545),
-    warning: Color(0xFFE08A2E),
-    warningSoft: Color(0x24E08A2E),
-    scrim: Color(0x662A2418),
-  );
+  Color get navSelectedFill => solidNavSelection ? primary : selectionTint;
+  Color get navSelectedLabel => solidNavSelection ? primary : accentInk;
+  Color get navSelectedInk => solidNavSelection ? onPrimary : accentInk;
+  Color get logoBackground => logoBackgroundOverride ?? banner;
+  Color get logoMark => logoMarkOverride ?? bannerInk;
+  Color get bannerOverlay => bannerOverlayOverride ?? banner;
 
-  static const dark = GdColors(
-    gold: Color(0xFFE2BC6A),
-    goldInk: Color(0xFFEBCB7C),
-    goldSoft: Color(0xFF1C2438),
-    onGold: Color(0xFF151107),
-    surface: Color(0xFF0D1322),
-    surfaceRaised: Color(0xFF151C2F),
-    ink: Color(0xFFF3EEE2),
-    inkMuted: Color(0xFF98A2B8),
-    line: Color(0xFF263049),
-    lineStrong: Color(0xFF98A2B8),
-    nav: Color(0xFF1B2338),
-    navInk: Color(0xFFF3EEE2),
-    navInkMuted: Color(0xFF98A2B8),
-    banner: Color(0xFF1B2338),
-    bannerInk: Color(0xFFEBCB7C),
-    bannerInkSoft: Color(0xFFF3EEE2),
-    imageWell: Color(0xFF121A2C),
-    skeleton: Color(0xFF1C2438),
-    success: Color(0xFF4E9A6B),
-    successSoft: Color(0x2E4E9A6B),
-    danger: Color(0xFFD64545),
-    dangerStrong: Color(0xFFC93B3B),
-    dangerSoft: Color(0x2ED64545),
-    warning: Color(0xFFE08A2E),
-    warningSoft: Color(0x2EE08A2E),
-    scrim: Color(0xB305080F),
-  );
+  Color get onAccent => onAccentOverride ?? onPrimary;
+
+  Color get gold => primary;
+  Color get goldInk => accentInk;
+  Color get goldSoft => selectionTint;
+  Color get onGold => onPrimary;
 
   @override
   GdColors copyWith() => this;

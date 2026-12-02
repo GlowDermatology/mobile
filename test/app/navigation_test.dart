@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glow_derma/app/providers.dart';
 import 'package:glow_derma/app/router.dart';
 import 'package:glow_derma/app/theme/gd_theme.dart';
+import 'package:glow_derma/app/theme/gd_palettes.dart';
 import 'package:glow_derma/core/device/device_identity.dart';
 import 'package:glow_derma/core/i18n/tr.dart';
 import 'package:glow_derma/core/network/api_client.dart';
@@ -16,6 +17,7 @@ import 'package:glow_derma/features/auth/presentation/auth_screens.dart';
 import 'package:glow_derma/features/catalog/data/catalog_api.dart';
 import 'package:glow_derma/features/settings/data/public_settings.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/scripted_adapter.dart';
 import '../features/auth/fakes.dart';
@@ -39,8 +41,10 @@ class _FakeTheme extends ThemeModeController {
 class _GuestApp {
   final adapter = ScriptedAdapter((o) => ScriptedAdapter.json(200, {}));
   final authApi = FakeAuthApi();
+  late SharedPreferences prefs;
   late final container = ProviderContainer(
     overrides: [
+      prefsProvider.overrideWithValue(prefs),
       languageProvider.overrideWith(FakeLanguage.new),
       themeModeProvider.overrideWith(_FakeTheme.new),
       sessionProvider.overrideWith(FakeSession.new),
@@ -74,7 +78,14 @@ class _GuestApp {
 
   String get path => top.path;
 
-  Future<void> pump(WidgetTester tester, String location) async {
+  Future<void> pump(
+    WidgetTester tester,
+    String location, {
+    GdPalette? palette,
+    Brightness brightness = Brightness.light,
+  }) async {
+    SharedPreferences.setMockInitialValues({});
+    prefs = await SharedPreferences.getInstance();
     tester.view.physicalSize = const Size(400, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -84,7 +95,7 @@ class _GuestApp {
         container: container,
         child: MaterialApp.router(
           routerConfig: router,
-          theme: buildTheme(Brightness.light),
+          theme: buildTheme(brightness, palette: palette),
           locale: const Locale('uz'),
           supportedLocales: const [Locale('uz'), Locale('ru'), Locale('en')],
           localizationsDelegates: const [
@@ -137,6 +148,42 @@ List<String> recordExits(WidgetTester tester) {
 }
 
 void main() {
+  for (final palette in gdPalettes) {
+    for (final brightness in Brightness.values) {
+      testWidgets('${palette.id} ${brightness.name} colors on Catalog', (
+        tester,
+      ) async {
+        final app = _GuestApp();
+        final colors = palette.variant(brightness).colors;
+        await app.pump(
+          tester,
+          '/catalog',
+          palette: palette,
+          brightness: brightness,
+        );
+        final activeTab = bySemantics('tab.catalog');
+        expect(activeTab, findsOneWidget);
+        final pill = tester.widget<AnimatedContainer>(
+          find
+              .descendant(
+                of: activeTab,
+                matching: find.byType(AnimatedContainer),
+              )
+              .first,
+        );
+        expect(
+          (pill.decoration! as BoxDecoration).color,
+          colors.navSelectedFill,
+        );
+        expect(
+          Theme.of(tester.element(activeTab)).scaffoldBackgroundColor,
+          colors.surface,
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
   test('the QR and cart tabs are public, their sub-pages are not', () {
     expect(isPublicLocation('/qr'), isTrue);
     expect(isPublicLocation('/cart'), isTrue);

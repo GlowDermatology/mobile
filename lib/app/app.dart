@@ -62,6 +62,7 @@ class _GlowDermaAppState extends ConsumerState<GlowDermaApp>
   Widget build(BuildContext context) {
     final language = ref.watch(languageProvider);
     final themeMode = ref.watch(themeModeProvider);
+    final palette = ref.watch(paletteProvider);
     final router = ref.watch(routerProvider);
     final updateRequired = ref.watch(updateRequiredProvider);
 
@@ -83,8 +84,8 @@ class _GlowDermaAppState extends ConsumerState<GlowDermaApp>
       title: 'Glow Derma',
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: _messengerKey,
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
+      theme: buildTheme(Brightness.light, palette: palette),
+      darkTheme: buildTheme(Brightness.dark, palette: palette),
       themeMode: themeMode,
       locale: language.locale,
       supportedLocales: [for (final l in AppLanguage.values) l.locale],

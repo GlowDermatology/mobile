@@ -16,6 +16,7 @@ import '../../auth/presentation/language_sheet.dart';
 import '../../settings/data/public_settings.dart';
 import '../application/profile_logic.dart';
 import '../application/profile_providers.dart';
+import 'palette_sheet.dart';
 import 'profile_text.dart';
 import 'profile_widgets.dart';
 
@@ -29,6 +30,10 @@ class SettingsScreen extends ConsumerWidget {
     final signedIn = auth.signedIn;
     final settings = ref.watch(publicSettingsProvider).value;
     final version = ref.watch(appVersionProvider);
+    final paletteName = ref
+        .watch(paletteProvider)
+        .variant(Theme.of(context).brightness)
+        .name;
 
     Future<void> open(String location, {VoidCallback? after}) async {
       await context.push(location);
@@ -128,6 +133,22 @@ class SettingsScreen extends ConsumerWidget {
                     trailing: const ThemeSegment(),
                     chevron: false,
                     semanticsId: 'settings.theme',
+                  ),
+                  SettingsRow(
+                    icon: Icons.palette_outlined,
+                    label: ProfileText.colorPalette.of(context),
+                    trailing: Flexible(
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(start: 8),
+                        child: Text(
+                          paletteName,
+                          textAlign: TextAlign.end,
+                          style: context.gdText.bodySm.copyWith(fontSize: 14),
+                        ),
+                      ),
+                    ),
+                    onTap: () => showPaletteSheet(context),
+                    semanticsId: 'settings.palette',
                   ),
                 ],
               ),

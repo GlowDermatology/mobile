@@ -185,7 +185,7 @@ class _StepRow extends StatelessWidget {
           child: Icon(
             cancelledStep ? Icons.close_rounded : Icons.check_rounded,
             size: 16,
-            color: cancelledStep ? Colors.white : c.onGold,
+            color: cancelledStep ? c.onDanger : c.onPrimary,
           ),
         );
       case ProgressState.current:

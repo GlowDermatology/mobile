@@ -32,14 +32,14 @@ class SettingsGroup extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.surfaceRaised,
         borderRadius: BorderRadius.circular(GdRadius.lg),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0x0F2A2418),
+            color: c.shadow.withValues(alpha: 0x0F / 255),
             blurRadius: 2,
             offset: Offset(0, 1),
           ),
           BoxShadow(
-            color: Color(0x0D2A2418),
+            color: c.shadow.withValues(alpha: 0x0D / 255),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),

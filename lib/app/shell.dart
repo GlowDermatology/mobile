@@ -8,7 +8,7 @@ import '../features/cart/application/cart_controller.dart';
 import 'theme/gd_colors.dart';
 
 /// The five tabs of the design: Katalog · QR · Savat · AI · Sozlamalar, on a
-/// dark bar with a gold pill behind the active icon.
+/// themed bar with a pill behind the active icon.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.shell});
   final StatefulNavigationShell shell;
@@ -109,7 +109,7 @@ class _TabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.gd;
-    final color = selected ? c.gold : c.navInkMuted;
+    final color = selected ? c.navSelectedLabel : c.navInkMuted;
     return Semantics(
       identifier: semanticsId,
       button: true,
@@ -130,13 +130,13 @@ class _TabButton extends StatelessWidget {
                   width: 54,
                   height: 30,
                   decoration: BoxDecoration(
-                    color: selected ? c.gold : Colors.transparent,
+                    color: selected ? c.navSelectedFill : Colors.transparent,
                     borderRadius: BorderRadius.circular(15),
                   ),
                   child: Icon(
                     icon,
                     size: 22,
-                    color: selected ? c.onGold : color,
+                    color: selected ? c.navSelectedInk : color,
                   ),
                 ),
                 if (badge > 0)

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:glow_derma/app/theme/gd_palettes.dart';
 import 'package:glow_derma/core/format/dates.dart';
 import 'package:glow_derma/core/i18n/tr.dart';
 import 'package:glow_derma/core/network/api_exception.dart';
@@ -47,6 +48,42 @@ void main() {
   final days = dateStrip(DateTime.now());
   final today = isoDate(days[0]);
   final tomorrow = isoDate(days[1]);
+
+  for (final palette in gdPalettes) {
+    for (final brightness in Brightness.values) {
+      testWidgets('${palette.id} ${brightness.name} colors on Booking', (
+        tester,
+      ) async {
+        final api = FakeAppointmentsApi(
+          slots: (_, date, _, _) => slotsJson(date, free: ['10:30']),
+        );
+        final colors = palette.variant(brightness).colors;
+        await pumpApp(
+          tester,
+          api,
+          initial: '/specialists/1/book',
+          routes: _routes(),
+          height: 1100,
+          brightness: brightness,
+          palette: palette,
+        );
+        await tester.pumpAndSettle();
+
+        final time = find.text('10:30');
+        await tester.tap(time);
+        await tester.pumpAndSettle();
+        final chip = tester.widget<Material>(
+          find.ancestor(of: time, matching: find.byType(Material)).first,
+        );
+        expect(chip.color, colors.primary);
+        expect(tester.widget<Text>(time).style?.color, colors.onPrimary);
+        final submit = tester.element(find.text('Bron qilish'));
+        expect(DefaultTextStyle.of(submit).style.color, colors.onPrimary);
+        expect(tester.takeException(), isNull);
+        await unmount(tester);
+      });
+    }
+  }
 
   testWidgets('specialists: cards, filter, next free time and busy week', (
     tester,

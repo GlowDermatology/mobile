@@ -68,6 +68,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
                     child: PageDots(
                       count: banners.length,
                       index: _index,
+                      active: context.gd.bannerInk,
                       inactive: context.gd.bannerInkSoft.withValues(
                         alpha: 0.45,
                       ),
@@ -127,13 +128,18 @@ class _BannerSlide extends StatelessWidget {
                           errorWidget: (_, _, _) => const _RingsArt(),
                         ),
                 ),
-                const DecoratedBox(
+                DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       stops: [0.3, 1],
-                      colors: [Color(0x002B2620), Color(0xD92B2620)],
+                      colors: [
+                        c.bannerOverlay.withValues(
+                          alpha: c.bannerOverlayStartAlpha,
+                        ),
+                        c.bannerOverlay.withValues(alpha: 0xD9 / 255),
+                      ],
                     ),
                   ),
                 ),
@@ -193,11 +199,12 @@ class PageDots extends StatelessWidget {
     super.key,
     required this.count,
     required this.index,
+    this.active,
     this.inactive,
   });
   final int count;
   final int index;
-  final Color? inactive;
+  final Color? active, inactive;
 
   @override
   Widget build(BuildContext context) {
@@ -213,7 +220,7 @@ class PageDots extends StatelessWidget {
             height: 6,
             decoration: BoxDecoration(
               color: i == index
-                  ? c.gold
+                  ? (active ?? c.primary)
                   : (inactive ?? c.lineStrong.withValues(alpha: 0.4)),
               borderRadius: BorderRadius.circular(3),
             ),

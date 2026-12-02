@@ -46,6 +46,16 @@ abstract final class ProfileText {
   static const addresses = Tr('Manzillarim', 'Мои адреса', 'My addresses');
   static const language = Tr('Til', 'Язык', 'Language');
   static const theme = Tr('Mavzu', 'Тема', 'Theme');
+  static const colorPalette = Tr(
+    'Rang palitrasi',
+    'Цветовая палитра',
+    'Color palette',
+  );
+  static const paletteSaveFailed = Tr(
+    'Rang palitrasi saqlanmadi. Qayta urinib ko‘ring.',
+    'Не удалось сохранить палитру. Попробуйте ещё раз.',
+    'Couldn’t save the palette. Try again.',
+  );
   static const themeLight = Tr('Yorug‘', 'Светлая', 'Light');
   static const themeDark = Tr('Qorong‘i', 'Тёмная', 'Dark');
   static const privacy = Tr(

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glow_derma/app/providers.dart';
 import 'package:glow_derma/app/theme/gd_theme.dart';
+import 'package:glow_derma/app/theme/gd_palettes.dart';
 import 'package:glow_derma/core/i18n/tr.dart';
 import 'package:glow_derma/features/auth/application/session_controller.dart';
 import 'package:glow_derma/features/auth/data/auth_models.dart';
@@ -38,6 +39,18 @@ class FakeTheme extends ThemeModeController {
   Future<void> set(ThemeMode mode) async => state = mode;
 }
 
+class FakePalette extends PaletteController {
+  @override
+  GdPalette build() => gdDefaultPalette;
+
+  @override
+  Future<bool> set(GdPalette palette) async {
+    if (palette.id == 'jade') return false;
+    state = palette;
+    return true;
+  }
+}
+
 class FakeSession extends SessionController {
   FakeSession(this.initial);
   final AuthState initial;
@@ -58,6 +71,7 @@ const settingsJson = {
 List<Override> overrides({required bool signedIn}) => [
   languageProvider.overrideWith(FakeLanguage.new),
   themeModeProvider.overrideWith(FakeTheme.new),
+  paletteProvider.overrideWith(FakePalette.new),
   sessionProvider.overrideWith(
     () => FakeSession(
       AuthState(signedIn: signedIn, me: signedIn ? malika : null),
@@ -73,11 +87,7 @@ List<Override> overrides({required bool signedIn}) => [
   ),
 ];
 
-Widget app(
-  Widget home,
-  List<Override> overrides, {
-  Brightness brightness = Brightness.light,
-}) {
+Widget app(Widget home, List<Override> overrides, {Brightness? brightness}) {
   final router = GoRouter(
     routes: [
       GoRoute(path: '/', builder: (_, _) => home),
@@ -105,16 +115,27 @@ Widget app(
   );
   return ProviderScope(
     overrides: overrides,
-    child: MaterialApp.router(
-      routerConfig: router,
-      theme: buildTheme(brightness),
-      locale: const Locale('uz'),
-      supportedLocales: const [Locale('uz'), Locale('ru'), Locale('en')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+    child: Consumer(
+      builder: (context, ref, _) {
+        final palette = ref.watch(paletteProvider);
+        return MaterialApp.router(
+          routerConfig: router,
+          theme: buildTheme(Brightness.light, palette: palette),
+          darkTheme: buildTheme(Brightness.dark, palette: palette),
+          themeMode: switch (brightness) {
+            Brightness.light => ThemeMode.light,
+            Brightness.dark => ThemeMode.dark,
+            null => ref.watch(themeModeProvider),
+          },
+          locale: const Locale('uz'),
+          supportedLocales: const [Locale('uz'), Locale('ru'), Locale('en')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+        );
+      },
     ),
   );
 }
@@ -207,6 +228,47 @@ void main() {
     await tester.tap(find.text('Qorong‘i'));
     await tester.pump();
     expect(container.read(themeModeProvider), ThemeMode.dark);
+  });
+
+  testWidgets('guest can retry a failed palette save and switch brightness', (
+    tester,
+  ) async {
+    tall(tester);
+    await tester.pumpWidget(
+      app(const SettingsScreen(), overrides(signedIn: false)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mint & Pine'), findsOneWidget);
+    await tester.tap(find.text('Rang palitrasi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Porcelain & Jade'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Rang palitrasi saqlanmadi. Qayta urinib ko‘ring.'),
+      findsOneWidget,
+    );
+    expect(
+      Theme.of(tester.element(find.byType(SettingsScreen))).colorScheme.primary,
+      const Color(0xFF1B624D),
+    );
+
+    await tester.tap(find.text('Cool Lilac'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aubergine & Lilac'), findsNothing);
+    expect(find.text('Cool Lilac'), findsOneWidget);
+    expect(
+      Theme.of(tester.element(find.byType(SettingsScreen))).colorScheme.primary,
+      const Color(0xFF654887),
+    );
+
+    await tester.tap(find.text('Qorong‘i'));
+    await tester.pumpAndSettle();
+    expect(find.text('Aubergine & Lilac'), findsOneWidget);
+    expect(
+      Theme.of(tester.element(find.byType(SettingsScreen))).colorScheme.primary,
+      const Color(0xFFD6B8F3),
+    );
   });
 
   testWidgets('renders in the dark theme', (tester) async {

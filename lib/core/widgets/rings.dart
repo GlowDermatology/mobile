@@ -55,7 +55,7 @@ class _RingsPainter extends CustomPainter {
       old.color != color || old.count != count;
 }
 
-/// The app icon: dark rounded square with three gold rings.
+/// The app icon with three rings on a themed background.
 class GdLogo extends StatelessWidget {
   const GdLogo({super.key, this.size = 48});
   final double size;
@@ -65,12 +65,12 @@ class GdLogo extends StatelessWidget {
     dimension: size,
     child: DecoratedBox(
       decoration: BoxDecoration(
-        color: const Color(0xFF2B2620),
+        color: context.gd.logoBackground,
         borderRadius: BorderRadius.circular(size * 14 / 64),
       ),
       child: Padding(
         padding: EdgeInsets.all(size * 9 / 64),
-        child: const GdRings(color: Color(0xFFC9A24B), strokeWidth: 2),
+        child: GdRings(color: context.gd.logoMark, strokeWidth: 2),
       ),
     ),
   );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'gd_colors.dart';
+import 'gd_palettes.dart';
 
 /// Radii and sizes from the design system.
 abstract final class GdRadius {
@@ -13,21 +14,34 @@ abstract final class GdSpace {
   static const page = 18.0;
 }
 
-ThemeData buildTheme(Brightness brightness) {
-  final c = brightness == Brightness.dark ? GdColors.dark : GdColors.light;
+ThemeData buildTheme(Brightness brightness, {GdPalette? palette}) {
+  final c = (palette ?? gdDefaultPalette).variant(brightness).colors;
   final t = GdText(c);
   final scheme = ColorScheme(
     brightness: brightness,
-    primary: c.gold,
-    onPrimary: c.onGold,
-    secondary: c.goldInk,
-    onSecondary: c.surfaceRaised,
+    primary: c.primary,
+    onPrimary: c.onPrimary,
+    secondary: c.accentInk,
+    onSecondary: c.onAccent,
+    primaryContainer: c.selectionTint,
+    onPrimaryContainer: c.ink,
+    secondaryContainer: c.selectionTint,
+    onSecondaryContainer: c.ink,
     error: c.danger,
-    onError: Colors.white,
+    onError: c.onDanger,
+    errorContainer: c.dangerSoft,
+    onErrorContainer: c.dangerStrong,
     surface: c.surface,
     onSurface: c.ink,
+    onSurfaceVariant: c.inkMuted,
+    surfaceContainerLow: c.surfaceRaised,
+    surfaceContainer: c.surfaceRaised,
+    surfaceContainerHigh: c.surfaceRaised,
     surfaceContainerHighest: c.surfaceRaised,
-    outline: c.line,
+    outline: c.lineStrong,
+    outlineVariant: c.line,
+    shadow: c.shadow,
+    scrim: c.scrim,
   );
   final shape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(GdRadius.md),
@@ -38,6 +52,11 @@ ThemeData buildTheme(Brightness brightness) {
     colorScheme: scheme,
     scaffoldBackgroundColor: c.surface,
     canvasColor: c.surface,
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: c.primary,
+      selectionColor: c.selectionTint,
+      selectionHandleColor: c.primary,
+    ),
     fontFamily: GdText.body,
     extensions: [c],
     splashFactory: InkSparkle.splashFactory,
@@ -63,9 +82,9 @@ ThemeData buildTheme(Brightness brightness) {
     dividerTheme: DividerThemeData(color: c.line, thickness: 1, space: 1),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: c.gold,
-        foregroundColor: c.onGold,
-        disabledBackgroundColor: c.goldSoft,
+        backgroundColor: c.primary,
+        foregroundColor: c.onPrimary,
+        disabledBackgroundColor: c.selectionTint,
         disabledForegroundColor: c.inkMuted,
         minimumSize: const Size.fromHeight(52),
         shape: shape,
@@ -83,7 +102,7 @@ ThemeData buildTheme(Brightness brightness) {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: c.goldInk,
+        foregroundColor: c.accentInk,
         textStyle: t.label,
       ),
     ),
@@ -102,7 +121,7 @@ ThemeData buildTheme(Brightness brightness) {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(GdRadius.md),
-        borderSide: BorderSide(color: c.goldInk, width: 2),
+        borderSide: BorderSide(color: c.accentInk, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(GdRadius.md),
@@ -116,9 +135,9 @@ ThemeData buildTheme(Brightness brightness) {
     checkboxTheme: CheckboxThemeData(
       fillColor: WidgetStateProperty.resolveWith(
         (s) =>
-            s.contains(WidgetState.selected) ? c.goldInk : Colors.transparent,
+            s.contains(WidgetState.selected) ? c.accentInk : Colors.transparent,
       ),
-      checkColor: WidgetStatePropertyAll(c.surfaceRaised),
+      checkColor: WidgetStatePropertyAll(c.onAccent),
       side: BorderSide(color: c.lineStrong, width: 1.5),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
     ),
@@ -148,8 +167,8 @@ ThemeData buildTheme(Brightness brightness) {
       contentTextStyle: t.bodyMd,
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
-      color: c.gold,
-      linearTrackColor: c.goldSoft,
+      color: c.primary,
+      linearTrackColor: c.selectionTint,
     ),
   );
 }

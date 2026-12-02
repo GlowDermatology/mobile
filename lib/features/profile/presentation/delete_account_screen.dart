@@ -176,14 +176,14 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                     onPressed: _busy ? null : _delete,
                     style: FilledButton.styleFrom(
                       backgroundColor: c.danger,
-                      foregroundColor: Colors.white,
+                      foregroundColor: c.onDanger,
                     ),
                     child: _busy
-                        ? const SizedBox.square(
+                        ? SizedBox.square(
                             dimension: 22,
                             child: CircularProgressIndicator(
                               strokeWidth: 2.5,
-                              color: Colors.white,
+                              color: c.onDanger,
                             ),
                           )
                         : Text(ProfileText.deleteAccount.of(context)),

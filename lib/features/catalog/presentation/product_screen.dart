@@ -647,9 +647,9 @@ class _Segmented extends StatelessWidget {
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(10),
                       boxShadow: tab == selected
-                          ? const [
+                          ? [
                               BoxShadow(
-                                color: Color(0x142A2418),
+                                color: c.shadow.withValues(alpha: 0x14 / 255),
                                 blurRadius: 6,
                                 offset: Offset(0, 1),
                               ),
