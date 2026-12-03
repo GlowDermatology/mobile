@@ -15,6 +15,7 @@ import 'package:glow_derma/features/auth/application/session_controller.dart';
 import 'package:glow_derma/features/auth/data/auth_models.dart';
 import 'package:glow_derma/features/auth/presentation/auth_screens.dart';
 import 'package:glow_derma/features/catalog/data/catalog_api.dart';
+import 'package:glow_derma/features/catalog/data/catalog_models.dart';
 import 'package:glow_derma/features/settings/data/public_settings.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -39,6 +40,9 @@ class _FakeTheme extends ThemeModeController {
 /// The real router, shell and tab screens for a guest; every HTTP request
 /// is recorded (none should need a session).
 class _GuestApp {
+  _GuestApp({this.catalogApi});
+
+  final FakeCatalogApi? catalogApi;
   final adapter = ScriptedAdapter((o) => ScriptedAdapter.json(200, {}));
   final authApi = FakeAuthApi();
   late SharedPreferences prefs;
@@ -59,7 +63,7 @@ class _GuestApp {
           adapter: adapter,
         ),
       ),
-      catalogApiProvider.overrideWithValue(FakeCatalogApi()),
+      catalogApiProvider.overrideWithValue(catalogApi ?? FakeCatalogApi()),
       authApiProvider.overrideWithValue(authApi),
       publicSettingsProvider.overrideWith(
         (ref) async => const PublicSettings({'terms_version': '2026-10'}),
@@ -153,7 +157,18 @@ void main() {
       testWidgets('${palette.id} ${brightness.name} colors on Catalog', (
         tester,
       ) async {
-        final app = _GuestApp();
+        final app = _GuestApp(
+          catalogApi: FakeCatalogApi(
+            bannerList: [
+              CatalogBanner.fromJson({
+                'id': 31,
+                'title': 'Namlik va tiklanish',
+                'image_url': null,
+                'link': {'kind': 'none'},
+              }),
+            ],
+          ),
+        );
         final colors = palette.variant(brightness).colors;
         await app.pump(
           tester,
@@ -178,6 +193,13 @@ void main() {
         expect(
           Theme.of(tester.element(activeTab)).scaffoldBackgroundColor,
           colors.surface,
+        );
+        final banner = tester.widget<Text>(find.text('Namlik va tiklanish'));
+        expect(
+          banner.style?.color,
+          brightness == Brightness.light
+              ? const Color(0xFFC9A24B)
+              : const Color(0xFFEBCB7C),
         );
         expect(tester.takeException(), isNull);
       });

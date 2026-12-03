@@ -46,11 +46,15 @@ class _PaletteSheetState extends ConsumerState<_PaletteSheet> {
   Widget build(BuildContext context) {
     final active = ref.watch(paletteProvider);
     final c = context.gd;
-    return FractionallySizedBox(
-      heightFactor: 0.80,
+    final brightness = Theme.of(context).brightness;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.80,
+      ),
       child: SafeArea(
         top: false,
         child: ListView(
+          shrinkWrap: true,
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
           children: [
             Padding(
@@ -82,20 +86,10 @@ class _PaletteSheetState extends ConsumerState<_PaletteSheet> {
                   trailing: palette.id == active.id
                       ? const Icon(Icons.check_rounded)
                       : null,
-                  title: Wrap(
-                    spacing: 16,
-                    runSpacing: 8,
-                    children: [
-                      _PalettePreview(
-                        mode: ProfileText.themeLight.of(context),
-                        variant: palette.light,
-                      ),
-                      _PalettePreview(
-                        mode: ProfileText.themeDark.of(context),
-                        variant: palette.dark,
-                      ),
-                    ],
+                  leading: _PaletteSwatch(
+                    colors: palette.variant(brightness).colors,
                   ),
+                  title: Text(palette.variant(brightness).name),
                 ),
               ),
           ],
@@ -105,43 +99,29 @@ class _PaletteSheetState extends ConsumerState<_PaletteSheet> {
   }
 }
 
-class _PalettePreview extends StatelessWidget {
-  const _PalettePreview({required this.mode, required this.variant});
+class _PaletteSwatch extends StatelessWidget {
+  const _PaletteSwatch({required this.colors});
 
-  final String mode;
-  final GdPaletteVariant variant;
+  final GdColors colors;
 
   @override
-  Widget build(BuildContext context) {
-    final c = variant.colors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(variant.name, style: context.gdText.label),
-        Text(mode, style: context.gdText.caption),
-        const SizedBox(height: 4),
-        Wrap(
-          spacing: 3,
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: SizedBox(
+        width: 42,
+        height: 20,
+        child: Row(
           children: [
             for (final color in [
-              c.surface,
-              c.surfaceRaised,
-              c.selectionTint,
-              c.primary,
-              c.ink,
+              colors.surface,
+              colors.selectionTint,
+              colors.primary,
             ])
-              Container(
-                width: 17,
-                height: 12,
-                decoration: BoxDecoration(
-                  color: color,
-                  border: Border.all(color: context.gd.lineStrong),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-              ),
+              Expanded(child: ColoredBox(color: color)),
           ],
         ),
-      ],
-    );
-  }
+      ),
+    ),
+  );
 }

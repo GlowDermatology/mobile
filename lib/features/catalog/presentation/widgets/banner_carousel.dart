@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/theme/gd_colors.dart';
+import '../../../../app/theme/gd_legacy_palette.dart';
 import '../../../../app/theme/gd_theme.dart';
 import '../../../../core/widgets/rings.dart';
 import '../../data/catalog_models.dart';
@@ -20,6 +21,12 @@ Future<void> openBannerLink(BuildContext context, BannerLink link) async {
   final uri = link.externalUri;
   if (uri != null) await launchUrl(uri, mode: LaunchMode.externalApplication);
 }
+
+// Catalog artwork and its title treatment use the original brand colors.
+GdColors _bannerColors(BuildContext context) =>
+    Theme.of(context).brightness == Brightness.dark
+    ? gdLegacyPalette.dark
+    : gdLegacyPalette.light;
 
 /// Home banner carousel (PDF p.3): ~2:1 cards with the title over a dark
 /// gradient, and page dots.
@@ -44,6 +51,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
   @override
   Widget build(BuildContext context) {
     final banners = widget.banners;
+    final colors = _bannerColors(context);
     return Semantics(
       label: CatalogText.banners.of(context),
       container: true,
@@ -68,10 +76,8 @@ class _BannerCarouselState extends State<BannerCarousel> {
                     child: PageDots(
                       count: banners.length,
                       index: _index,
-                      active: context.gd.bannerInk,
-                      inactive: context.gd.bannerInkSoft.withValues(
-                        alpha: 0.45,
-                      ),
+                      active: colors.primary,
+                      inactive: colors.bannerInkSoft.withValues(alpha: 0.45),
                     ),
                   ),
                 ),
@@ -89,7 +95,7 @@ class _BannerSlide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.gd;
+    final c = _bannerColors(context);
     final title = Text(
       banner.title,
       maxLines: 3,
@@ -128,18 +134,13 @@ class _BannerSlide extends StatelessWidget {
                           errorWidget: (_, _, _) => const _RingsArt(),
                         ),
                 ),
-                DecoratedBox(
+                const DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       stops: [0.3, 1],
-                      colors: [
-                        c.bannerOverlay.withValues(
-                          alpha: c.bannerOverlayStartAlpha,
-                        ),
-                        c.bannerOverlay.withValues(alpha: 0xD9 / 255),
-                      ],
+                      colors: [Color(0x002B2620), Color(0xD92B2620)],
                     ),
                   ),
                 ),
@@ -184,7 +185,7 @@ class _RingsArt extends StatelessWidget {
             height: size,
             child: GdRings(
               count: 4,
-              color: context.gd.bannerInk.withValues(alpha: 0.75),
+              color: _bannerColors(context).bannerInk.withValues(alpha: 0.75),
             ),
           ),
         ],

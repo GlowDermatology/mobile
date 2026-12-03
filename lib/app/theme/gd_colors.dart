@@ -35,8 +35,6 @@ class GdColors extends ThemeExtension<GdColors> {
     this.solidNavSelection = false,
     this.logoBackgroundOverride,
     this.logoMarkOverride,
-    this.bannerOverlayOverride,
-    this.bannerOverlayStartAlpha = 0.80,
     this.onAccentOverride,
     this.mediaBackground = const Color(0xFF101B17),
     this.onMedia = const Color(0xFFEAF6EF),
@@ -56,16 +54,14 @@ class GdColors extends ThemeExtension<GdColors> {
       scrim;
   final Color onDanger, shadow, mediaBackground, onMedia;
   final bool solidNavSelection;
-  final Color? logoBackgroundOverride, logoMarkOverride, bannerOverlayOverride;
+  final Color? logoBackgroundOverride, logoMarkOverride;
   final Color? onAccentOverride;
-  final double bannerOverlayStartAlpha;
 
   Color get navSelectedFill => solidNavSelection ? primary : selectionTint;
   Color get navSelectedLabel => solidNavSelection ? primary : accentInk;
   Color get navSelectedInk => solidNavSelection ? onPrimary : accentInk;
   Color get logoBackground => logoBackgroundOverride ?? banner;
   Color get logoMark => logoMarkOverride ?? bannerInk;
-  Color get bannerOverlay => bannerOverlayOverride ?? banner;
 
   Color get onAccent => onAccentOverride ?? onPrimary;
 

@@ -91,14 +91,6 @@ void main() {
             _contrast(c.warning, c.warningSoft),
             greaterThanOrEqualTo(4.5),
           );
-          final brightOverlay = Color.alphaBlend(
-            c.bannerOverlay.withValues(alpha: c.bannerOverlayStartAlpha),
-            Colors.white,
-          );
-          expect(
-            _contrast(c.bannerInk, brightOverlay),
-            greaterThanOrEqualTo(4.5),
-          );
         },
       );
     }

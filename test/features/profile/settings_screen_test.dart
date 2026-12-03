@@ -242,6 +242,14 @@ void main() {
     expect(find.text('Mint & Pine'), findsOneWidget);
     await tester.tap(find.text('Rang palitrasi'));
     await tester.pumpAndSettle();
+    final sheet = find.byType(BottomSheet);
+    expect(
+      find.descendant(of: sheet, matching: find.byType(ListTile)),
+      findsNWidgets(5),
+    );
+    expect(find.text('Graphite & Jade'), findsNothing);
+    expect(find.text('Aubergine & Lilac'), findsNothing);
+
     await tester.tap(find.text('Porcelain & Jade'));
     await tester.pumpAndSettle();
     expect(
