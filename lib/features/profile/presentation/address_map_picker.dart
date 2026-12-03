@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -6,12 +5,12 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme/gd_colors.dart';
 import '../../../app/theme/gd_theme.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/format/geo.dart';
+import '../../../core/widgets/map_attribution.dart';
 import 'address_text.dart';
 
 /// Zoom of a map opened on a saved pin: close enough to see the building.
@@ -278,7 +277,7 @@ class _AddressMapPickerState extends ConsumerState<AddressMapPicker> {
               ),
             ],
           ),
-        const _Attribution(),
+        const MapAttribution(),
       ],
     );
 
@@ -492,40 +491,6 @@ class _ZoomButton extends StatelessWidget {
           icon: Icon(icon, size: 20, color: c.ink),
           constraints: const BoxConstraints.tightFor(width: 36, height: 36),
           padding: EdgeInsets.zero,
-        ),
-      ),
-    );
-  }
-}
-
-/// The ODbL credit the tiles require wherever the map is shown.
-class _Attribution extends StatelessWidget {
-  const _Attribution();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.gd;
-    return Align(
-      alignment: Alignment.bottomRight,
-      child: GestureDetector(
-        onTap: () => unawaited(
-          launchUrl(
-            Uri.parse('https://www.openstreetmap.org/copyright'),
-            mode: LaunchMode.externalApplication,
-          ).catchError((_) => false),
-        ),
-        child: ColoredBox(
-          color: c.surface.withValues(alpha: 0.85),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-            child: Text(
-              '© OpenStreetMap contributors',
-              style: context.gdText.caption.copyWith(
-                fontSize: 10,
-                color: c.ink,
-              ),
-            ),
-          ),
         ),
       ),
     );

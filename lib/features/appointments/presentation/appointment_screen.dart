@@ -16,6 +16,7 @@ import '../data/appointments_api.dart';
 import 'appointment_actions.dart';
 import 'appointment_widgets.dart';
 import 'appointments_text.dart';
+import 'clinic_map.dart';
 
 /// One appointment (PDF p.14). With [created] it opens as the
 /// "So‘rovingiz yuborildi" confirmation of a new booking.
@@ -184,6 +185,7 @@ class _AppointmentScreenState extends ConsumerState<AppointmentScreen> {
               label: AppointmentsText.rowDirections.of(context),
               value: a.location.directions,
             ),
+          ClinicMapButton(clinic: a.location),
           InfoRow(
             label: AppointmentsText.rowPrice.of(context),
             value: formatMoney(a.price, language: lang),

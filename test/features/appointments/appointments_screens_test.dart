@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glow_derma/app/theme/gd_palettes.dart';
 import 'package:glow_derma/core/format/dates.dart';
@@ -48,6 +50,99 @@ void main() {
   final days = dateStrip(DateTime.now());
   final today = isoDate(days[0]);
   final tomorrow = isoDate(days[1]);
+
+  testWidgets(
+    'booking opens the map for the branch tapped without selecting it',
+    (tester) async {
+      final opened = <Uri>[];
+      final api = FakeAppointmentsApi(
+        specialists: [
+          specialistJson(
+            locations: [
+              clinicJson(),
+              {..._secondClinic(), 'latitude': 41.36721, 'longitude': 69.28764},
+            ],
+          ),
+        ],
+      );
+      await pumpApp(
+        tester,
+        api,
+        initial: '/specialists/1/book',
+        routes: _routes(),
+        openClinicMap: (url) async {
+          opened.add(url);
+          return true;
+        },
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const ValueKey('clinic.map.2')));
+      await tester.pumpAndSettle();
+      final preview = tester.widget<FlutterMap>(find.byType(FlutterMap));
+      expect(preview.options.initialCenter.latitude, 41.36721);
+      expect(preview.options.initialCenter.longitude, 69.28764);
+      expect(api.slotCalls, isEmpty);
+
+      await tester.tap(find.text('Google Maps'));
+      await tester.pumpAndSettle();
+      expect(opened.single.host, 'www.google.com');
+      expect(opened.single.queryParameters['query'], '41.36721,69.28764');
+      await tester.tap(find.text('Yandex Maps'));
+      await tester.pumpAndSettle();
+      expect(opened.last.scheme, 'yandexmaps');
+      expect(opened.last.queryParameters['pt'], '69.28764,41.36721');
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        await tester.tap(find.text('Apple Maps'));
+        await tester.pumpAndSettle();
+        expect(opened.last.host, 'maps.apple.com');
+        expect(opened.last.queryParameters['ll'], '41.36721,69.28764');
+      } else {
+        await tester.tap(find.text('Boshqa xarita ilovalari'));
+        await tester.pumpAndSettle();
+        expect(opened.last.scheme, 'geo');
+        expect(opened.last.path, '41.36721,69.28764');
+      }
+      expect(api.slotCalls, isEmpty);
+      await unmount(tester);
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
+
+  testWidgets('appointment offers the booked address when its pin is missing', (
+    tester,
+  ) async {
+    final opened = <Uri>[];
+    final api = FakeAppointmentsApi(
+      appointments: {41: appointmentJson(location: _secondClinic())},
+    );
+    await pumpApp(
+      tester,
+      api,
+      initial: '/appointments/41',
+      routes: _routes(),
+      openClinicMap: (url) async {
+        opened.add(url);
+        return url.scheme == 'https';
+      },
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('clinic.map.2')));
+    await tester.pumpAndSettle();
+    expect(find.byType(FlutterMap), findsNothing);
+    expect(find.text('Savdo markazi ro‘parasida'), findsWidgets);
+
+    await tester.tap(find.text('Yandex Maps'));
+    await tester.pumpAndSettle();
+    expect(opened.first.scheme, 'yandexmaps');
+    expect(opened.last.host, 'yandex.ru');
+    expect(opened.last.queryParameters['text'], 'Toshkent, Yunusobod');
+    await unmount(tester);
+  });
 
   for (final palette in gdPalettes) {
     for (final brightness in Brightness.values) {
@@ -355,7 +450,13 @@ void main() {
         code: 'slot_taken',
         message: 'Bu vaqt band bo‘lib qoldi. Boshqa vaqtni tanlang.',
       );
-      await tester.tap(find.text('10:00'));
+      final time = find.text('10:00');
+      await tester.scrollUntilVisible(
+        time,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(time);
       await tester.pump();
       final callsBefore = api.slotCalls.length;
       await tester.tap(find.text('Bron qilish'));
@@ -370,7 +471,12 @@ void main() {
       api.bookError = null;
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('10:00'));
+      await tester.scrollUntilVisible(
+        time,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(time);
       await tester.pump();
       await tester.tap(find.text('Bron qilish'));
       await tester.pumpAndSettle();

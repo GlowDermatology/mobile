@@ -10,6 +10,7 @@ import 'package:glow_derma/core/network/json.dart';
 import 'package:glow_derma/core/network/page.dart';
 import 'package:glow_derma/features/appointments/data/appointment_models.dart';
 import 'package:glow_derma/features/appointments/data/appointments_api.dart';
+import 'package:glow_derma/features/appointments/presentation/clinic_map.dart';
 import 'package:glow_derma/features/settings/data/public_settings.dart';
 import 'package:go_router/go_router.dart';
 
@@ -242,6 +243,7 @@ Future<GoRouter> pumpApp(
   double height = 844,
   Brightness brightness = Brightness.light,
   GdPalette? palette,
+  ClinicMapOpener? openClinicMap,
 }) async {
   tester.view.physicalSize = Size(390, height) * 3;
   tester.view.devicePixelRatio = 3;
@@ -252,6 +254,8 @@ Future<GoRouter> pumpApp(
       overrides: [
         languageProvider.overrideWith(_Uz.new),
         appointmentsApiProvider.overrideWithValue(api),
+        if (openClinicMap != null)
+          clinicMapOpenerProvider.overrideWithValue(openClinicMap),
         publicSettingsProvider.overrideWith(
           (ref) async =>
               const PublicSettings({'booking_policy': '24 soat oldin'}),

@@ -54,6 +54,27 @@ abstract final class AppointmentsText {
   );
   static const service = Tr('Xizmat', 'Услуга', 'Service');
   static const clinic = Tr('Klinika', 'Клиника', 'Clinic');
+  static const viewClinicMap = Tr(
+    'Xaritada ko‘rish',
+    'Посмотреть на карте',
+    'View on map',
+  );
+  static const yandexMaps = Tr('Yandex Maps', 'Яндекс Карты', 'Yandex Maps');
+  static const otherMapApps = Tr(
+    'Boshqa xarita ilovalari',
+    'Другие приложения карт',
+    'Other map apps',
+  );
+  static const mapUsesAddress = Tr(
+    'Xarita ilovasi klinikani manzil bo‘yicha qidiradi.',
+    'Приложение карт найдёт клинику по адресу.',
+    'The map app will search for the clinic by its address.',
+  );
+  static const cannotOpenMap = Tr(
+    'Xaritani ochib bo‘lmadi. Boshqa ilovani tanlab ko‘ring.',
+    'Не удалось открыть карту. Попробуйте выбрать другое приложение.',
+    'Couldn’t open the map. Try another app.',
+  );
   static const noClinics = Tr(
     'Bu mutaxassis hozircha hech bir klinikada onlayn qabul qilmaydi.',
     'Пока нет клиник, где можно записаться к этому специалисту.',

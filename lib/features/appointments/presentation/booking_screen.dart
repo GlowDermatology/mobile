@@ -18,6 +18,7 @@ import '../data/appointments_api.dart';
 import 'appointment_actions.dart';
 import 'appointment_widgets.dart';
 import 'appointments_text.dart';
+import 'clinic_map.dart';
 
 /// "Qabulga yozilish" (PDF p.13): clinic, service, day, free time, then
 /// `POST appointments/`. With [rescheduleFrom] the old appointment is
@@ -500,6 +501,7 @@ class _ClinicCard extends StatelessWidget {
                       clinic.directions,
                       style: t.bodySm.copyWith(color: c.inkMuted),
                     ),
+                  ClinicMapButton(clinic: clinic),
                 ],
               ),
             ),
