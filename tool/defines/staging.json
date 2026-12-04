@@ -1,6 +1,6 @@
 {
   "API_BASE_URL": "https://website-project.uz/api/v1/",
-  "FIREBASE_ENABLED": false,
+  "FIREBASE_ENABLED": true,
   "GOOGLE_SERVER_CLIENT_ID": "433191023141-bdpuni6k4mr7tre535jpdsbce377nkau.apps.googleusercontent.com",
   "GOOGLE_IOS_CLIENT_ID": "",
   "FACEBOOK_APP_ID": "",
