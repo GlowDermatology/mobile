@@ -29,6 +29,7 @@ import '../features/profile/presentation/delete_account_screen.dart';
 import '../features/profile/presentation/legal_screen.dart';
 import '../features/profile/presentation/sessions_screen.dart';
 import '../features/profile/presentation/settings_screen.dart';
+import '../features/wishlist/presentation/wishlist_screen.dart';
 import 'shell.dart';
 
 /// Screens a guest may open; everything else asks to sign in first. The QR
@@ -129,6 +130,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/product/:id',
         builder: (_, s) => ProductScreen(id: _id(s, 'id') ?? 0),
       ),
+      GoRoute(path: '/wishlist', builder: (_, _) => const WishlistScreen()),
       GoRoute(path: '/checkout', builder: (_, _) => const CheckoutScreen()),
       GoRoute(
         path: '/checkout/address',
@@ -241,9 +243,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 });
 
 /// Opens the sign-in screen, coming back to [next] afterwards.
-void goSignIn(BuildContext context, {String? next}) {
+Future<void> goSignIn(BuildContext context, {String? next}) {
   final target = next ?? GoRouterState.of(context).uri.toString();
-  context.push(
+  return context.push<void>(
     Uri(path: '/auth', queryParameters: {'next': target}).toString(),
   );
 }

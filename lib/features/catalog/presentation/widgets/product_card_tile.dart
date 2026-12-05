@@ -10,6 +10,7 @@ import '../../../../core/i18n/tr.dart';
 import '../../../../core/widgets/gd_widgets.dart';
 import '../../../cart/application/cart_controller.dart';
 import '../../../settings/data/public_settings.dart';
+import '../../../wishlist/presentation/wishlist_button.dart';
 import '../../data/catalog_models.dart';
 import '../catalog_text.dart';
 import 'cart_actions.dart';
@@ -62,8 +63,13 @@ SliverGridDelegate productGridDelegate(BuildContext context) =>
 /// Product card of the design (PDF p.3): image well, name, "30 ml · Serumlar"
 /// and either the gold price pill (adds to the cart) or a stepper.
 class ProductCardTile extends ConsumerStatefulWidget {
-  const ProductCardTile({super.key, required this.product});
+  const ProductCardTile({
+    super.key,
+    required this.product,
+    this.wishlistEntry = false,
+  });
   final ProductCard product;
+  final bool wishlistEntry;
 
   @override
   ConsumerState<ProductCardTile> createState() => _ProductCardTileState();
@@ -126,6 +132,15 @@ class _ProductCardTileState extends ConsumerState<ProductCardTile> {
                   ),
                   if (p.promo)
                     const Positioned(top: 8, left: 8, child: PromoBadge()),
+                  Positioned(
+                    top: 4,
+                    right: 4,
+                    child: WishlistButton(
+                      productId: p.id,
+                      name: p.name,
+                      removeOnly: widget.wishlistEntry,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -238,13 +253,26 @@ class _ProductCardTileState extends ConsumerState<ProductCardTile> {
                     fit: BoxFit.scaleDown,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Text(
-                        price,
-                        style: t.label.copyWith(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: c.onGold,
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.wishlistEntry) ...[
+                            Icon(
+                              Icons.shopping_bag_outlined,
+                              size: 18,
+                              color: c.onGold,
+                            ),
+                            const SizedBox(width: 6),
+                          ],
+                          Text(
+                            price,
+                            style: t.label.copyWith(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: c.onGold,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,7 +25,7 @@ Future<bool> addProductToCart(
   if (!ref.read(sessionProvider).signedIn) {
     ref.read(pendingActionProvider.notifier).set(PendingAddToCart(productId));
     showSnack(context, CatalogText.signInToAdd.of(context));
-    goSignIn(context);
+    unawaited(goSignIn(context));
     return false;
   }
   final cart = await runCartWrite(

@@ -14,6 +14,7 @@ import '../features/auth/application/session_controller.dart';
 import '../features/auth/presentation/update_required_screen.dart';
 import '../features/cart/application/cart_controller.dart';
 import '../features/notifications/data/unread_count.dart';
+import '../features/wishlist/application/wishlist_controller.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'theme/gd_theme.dart';
@@ -55,6 +56,7 @@ class _GlowDermaAppState extends ConsumerState<GlowDermaApp>
         ref.read(sessionProvider).signedIn) {
       unawaited(ref.read(unreadCountProvider.notifier).refresh());
       unawaited(ref.read(cartProvider.notifier).reload());
+      ref.read(wishlistProvider.notifier).refresh();
     }
   }
 
@@ -103,13 +105,20 @@ class _GlowDermaAppState extends ConsumerState<GlowDermaApp>
 
   Future<void> _replayPendingAction() async {
     final action = ref.read(pendingActionProvider.notifier).take();
-    if (action is PendingAddToCart) {
-      try {
-        await ref.read(cartProvider.notifier).add(action.productId);
-      } on Object catch (e) {
-        final context = _messengerKey.currentContext;
-        if (context != null && context.mounted) showError(context, e);
+    try {
+      switch (action) {
+        case PendingAddToCart(:final productId):
+          await ref.read(cartProvider.notifier).add(productId);
+        case PendingSaveToWishlist(:final productId):
+          await ref
+              .read(wishlistProvider.notifier)
+              .setSaved(productId, saved: true);
+        case null:
+          break;
       }
+    } on Object catch (e) {
+      final context = _messengerKey.currentContext;
+      if (context != null && context.mounted) showError(context, e);
     }
   }
 }

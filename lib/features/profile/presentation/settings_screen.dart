@@ -14,6 +14,7 @@ import '../../auth/application/session_controller.dart';
 import '../../auth/data/auth_models.dart';
 import '../../auth/presentation/language_sheet.dart';
 import '../../settings/data/public_settings.dart';
+import '../../wishlist/presentation/wishlist_text.dart';
 import '../application/profile_logic.dart';
 import '../application/profile_providers.dart';
 import 'palette_sheet.dart';
@@ -79,6 +80,14 @@ class SettingsScreen extends ConsumerWidget {
               const SizedBox(height: 16),
               SettingsGroup(
                 children: [
+                  SettingsRow(
+                    icon: Icons.favorite_border_rounded,
+                    label: WishlistText.title.of(context),
+                    onTap: () => signedIn
+                        ? open('/wishlist')
+                        : goSignIn(context, next: '/wishlist'),
+                    semanticsId: 'settings.wishlist',
+                  ),
                   if (signedIn) ...[
                     SettingsRow(
                       icon: Icons.receipt_long_outlined,

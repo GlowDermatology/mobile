@@ -14,6 +14,7 @@ import '../../auth/application/session_controller.dart';
 import '../../cart/application/cart_controller.dart';
 import '../../loyalty/data/cashback_summary.dart';
 import '../../settings/data/public_settings.dart';
+import '../../wishlist/presentation/wishlist_button.dart';
 import '../data/catalog_models.dart';
 import '../data/catalog_providers.dart';
 import 'catalog_text.dart';
@@ -473,7 +474,7 @@ class _HeroState extends State<_Hero> {
             if (count > 1)
               Positioned(
                 top: top + 18,
-                right: 16,
+                right: 68,
                 child: Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
@@ -492,6 +493,11 @@ class _HeroState extends State<_Hero> {
                   ),
                 ),
               ),
+            Positioned(
+              top: top + 10,
+              right: 14,
+              child: WishlistButton(productId: p.id, name: p.card.name),
+            ),
             if (count > 1)
               Positioned(
                 left: 0,

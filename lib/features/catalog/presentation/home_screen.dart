@@ -10,6 +10,7 @@ import '../../../core/widgets/rings.dart';
 import '../../auth/application/session_controller.dart';
 import '../../cart/application/cart_controller.dart';
 import '../../notifications/data/unread_count.dart';
+import '../../wishlist/presentation/wishlist_text.dart';
 import '../data/catalog_models.dart';
 import '../data/catalog_providers.dart';
 import 'catalog_text.dart';
@@ -224,6 +225,17 @@ class _HomeHeader extends ConsumerWidget {
               tooltip: CatalogText.search.of(context),
               icon: Icon(Icons.search_rounded, color: c.ink, size: 26),
               onPressed: () => context.push('/catalog/list?q='),
+            ),
+          ),
+          Semantics(
+            identifier: 'home.wishlist',
+            button: true,
+            child: IconButton(
+              tooltip: WishlistText.title.of(context),
+              icon: Icon(Icons.favorite_border_rounded, color: c.ink),
+              onPressed: () => signedIn
+                  ? context.push('/wishlist')
+                  : goSignIn(context, next: '/wishlist'),
             ),
           ),
           Semantics(
