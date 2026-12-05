@@ -55,6 +55,31 @@ abstract final class OrdersText {
     'Uzcard, Humo, Visa, Mastercard',
     'Uzcard, Humo, Visa, Mastercard',
   );
+  static const alifpayHint = Tr(
+    'Uzcard, Humo, Visa, Mastercard',
+    'Uzcard, Humo, Visa, Mastercard',
+    'Uzcard, Humo, Visa, Mastercard',
+  );
+
+  /// Why a provider cannot be chosen for this order total ({min}, {max} are
+  /// money strings).
+  static const amountOutsideLimits = Tr(
+    'Faqat {min} dan {max} gacha bo‘lgan summa uchun',
+    'Только для суммы от {min} до {max}',
+    'Only for amounts from {min} to {max}',
+  );
+
+  /// The server's 409 `amount_out_of_range`, shown as a message.
+  static const amountOutOfRange = Tr(
+    '{p} orqali bu summani to‘lab bo‘lmaydi ({min} – {max}). Boshqa to‘lov usulini tanlang.',
+    'Эту сумму нельзя оплатить через {p} ({min} – {max}). Выберите другой способ оплаты.',
+    'This amount cannot be paid with {p} ({min} – {max}). Choose another payment method.',
+  );
+  static const noAvailableProvider = Tr(
+    'Bu summa uchun mos to‘lov usuli yo‘q.',
+    'Для этой суммы нет подходящего способа оплаты.',
+    'No payment method is available for this amount.',
+  );
   static const providerHint = Tr(
     '{p} ilovasi yoki to‘lov sahifasi',
     'Приложение {p} или страница оплаты',
@@ -72,6 +97,12 @@ abstract final class OrdersText {
     'Uzum to‘lov sahifasi brauzerda ochiladi; Uzum Bank ilovasi kerak emas. Karta ma’lumotlari Glow Derma ilovasida kiritilmaydi.',
     'Страница оплаты Uzum откроется в браузере; приложение Uzum Bank не нужно. Данные карты в приложении Glow Derma не вводятся.',
     'The Uzum payment page opens in your browser; the Uzum Bank app is not needed. Card details are never entered in the Glow Derma app.',
+  );
+  /// [safetyNote] for Alifpay: a hosted card page in the browser.
+  static const alifpaySafetyNote = Tr(
+    'Alifpay to‘lov sahifasi brauzerda ochiladi. Karta ma’lumotlari Glow Derma ilovasida kiritilmaydi.',
+    'Страница оплаты Alifpay откроется в браузере. Данные карты в приложении Glow Derma не вводятся.',
+    'The Alifpay payment page opens in your browser. Card details are never entered in the Glow Derma app.',
   );
   static const payWith = Tr(
     '{p} orqali to‘lash',

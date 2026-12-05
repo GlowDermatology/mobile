@@ -13,10 +13,12 @@ import '../../../core/format/money.dart';
 import '../../../core/i18n/strings.dart';
 import '../../../core/i18n/tr.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/network/json.dart';
 import '../../../core/widgets/gd_widgets.dart';
 import '../../orders/application/payment_controller.dart';
 import '../../orders/data/order_models.dart';
 import '../../orders/data/orders_api.dart';
+import '../../orders/data/payment_options.dart';
 import '../../orders/presentation/order_actions.dart';
 import '../../orders/presentation/orders_text.dart';
 import '../../settings/data/public_settings.dart';
@@ -39,7 +41,7 @@ Uri? paymentPageUri(String webUrl) {
 }
 
 /// "To‘lov" (PDF p.6): the reservation countdown, the provider choice and the
-/// hand-off to Click/Payme/Uzum in the system browser; polls the order on return
+/// hand-off to Click/Payme/Uzum/Alifpay in the system browser; polls the order on return
 /// and on every app resume until it is paid (contract §2.7.2).
 class PaymentScreen extends ConsumerStatefulWidget {
   const PaymentScreen({
@@ -105,14 +107,11 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   }
 
   /// The radio choice: the order's provider when the shop offers it.
-  String? _selected(List<String> providers) {
-    if (providers.isEmpty) return null;
-    final chosen = _provider;
-    if (chosen != null && providers.contains(chosen)) return chosen;
-    final current = _controller.order?.payment.provider;
-    if (current != null && providers.contains(current)) return current;
-    return providers.first;
-  }
+  String? _selected(List<ProviderOption> options) => defaultProvider(
+    options,
+    chosen: _provider,
+    current: _controller.order?.payment.provider,
+  );
 
   Future<void> _pay(String provider) async {
     if (_paying) return;
@@ -158,6 +157,30 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
         case 'order_expired' || 'already_paid' || 'not_payable':
           showError(context, e);
           await _controller.refresh();
+        case 'amount_out_of_range':
+          // The total is outside the provider's range: nothing was written.
+          // Say so, drop the choice and re-read the limits.
+          final d = e.details;
+          final min = asIntOrNull(d['min']);
+          final max = asIntOrNull(d['max']);
+          final lang = context.language;
+          final name = providerName(
+            d['provider'] is String ? d['provider'] as String : provider,
+          );
+          setState(() => _provider = null);
+          ref.invalidate(publicSettingsProvider);
+          showSnack(
+            context,
+            min != null && max != null
+                ? OrdersText.amountOutOfRange.fmt(context, {
+                    'p': name,
+                    'min': formatMoney(min, language: lang),
+                    'max': formatMoney(max, language: lang),
+                  })
+                : e.message.isNotEmpty
+                ? e.message
+                : OrdersText.noAvailableProvider.of(context),
+          );
         case 'provider_unavailable':
           // The provider did not register the page (503): nothing was
           // stored, so the same tap can simply be tried again.
@@ -228,7 +251,12 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               if (knownPaymentProviders.contains(order?.payment.provider))
                 order!.payment.provider!,
             ];
-        final selected = _selected(providers);
+        final options = providerOptions(
+          providers,
+          settings?.paymentLimits ?? const {},
+          order?.total ?? 0,
+        );
+        final selected = _selected(options);
         return Scaffold(
           appBar: GdHeader(title: OrdersText.payTitle.of(context)),
           body: switch (phase) {
@@ -240,7 +268,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
             PaymentPhase.payable => _payable(
               context,
               order!,
-              providers,
+              options,
               selected,
             ),
           },
@@ -279,7 +307,7 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
   Widget _payable(
     BuildContext context,
     OrderDetail order,
-    List<String> providers,
+    List<ProviderOption> options,
     String? selected,
   ) {
     final c = context.gd;
@@ -343,20 +371,29 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
             style: t.heading.copyWith(fontSize: 20),
           ),
           const SizedBox(height: 14),
-          if (providers.isEmpty)
+          if (options.isEmpty)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(OrdersText.noProviders.of(context), style: t.bodySm),
             ),
-          for (final p in providers) ...[
+          for (final o in options) ...[
             _ProviderCard(
-              provider: p,
-              selected: p == selected,
-              enabled: !_paying,
-              onTap: () => setState(() => _provider = p),
+              provider: o.provider,
+              selected: o.provider == selected,
+              enabled: !_paying && o.enabled,
+              limit: o.enabled ? null : o.limit,
+              onTap: () => setState(() => _provider = o.provider),
             ),
             const SizedBox(height: 12),
           ],
+          if (options.isNotEmpty && selected == null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                OrdersText.noAvailableProvider.of(context),
+                style: t.bodySm.copyWith(color: c.danger),
+              ),
+            ),
           const _CashCard(),
           const SizedBox(height: 22),
           Row(
@@ -373,10 +410,11 @@ class _PaymentScreenState extends ConsumerState<PaymentScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  (selected == 'uzum'
-                          ? OrdersText.uzumSafetyNote
-                          : OrdersText.safetyNote)
-                      .of(context),
+                  (switch (selected) {
+                    'uzum' => OrdersText.uzumSafetyNote,
+                    'alifpay' => OrdersText.alifpaySafetyNote,
+                    _ => OrdersText.safetyNote,
+                  }).of(context),
                   style: t.bodySm,
                 ),
               ),
@@ -554,10 +592,14 @@ class _ProviderCard extends StatelessWidget {
     required this.selected,
     required this.enabled,
     required this.onTap,
+    this.limit,
   });
   final String provider;
   final bool selected;
   final bool enabled;
+
+  /// Set when the card is disabled by the order total: the range is shown.
+  final PaymentLimit? limit;
   final VoidCallback onTap;
 
   @override
@@ -565,12 +607,20 @@ class _ProviderCard extends StatelessWidget {
     final c = context.gd;
     final t = context.gdText;
     final name = providerName(provider);
-    final hint = switch (provider) {
-      'click' => OrdersText.clickHint.of(context),
-      'payme' => OrdersText.paymeHint.of(context),
-      'uzum' => OrdersText.uzumHint.of(context),
-      _ => OrdersText.providerHint.fmt(context, {'p': name}),
-    };
+    final lang = context.language;
+    final limit = this.limit;
+    final hint = limit != null
+        ? OrdersText.amountOutsideLimits.fmt(context, {
+            'min': formatMoney(limit.min, language: lang),
+            'max': formatMoney(limit.max, language: lang),
+          })
+        : switch (provider) {
+            'click' => OrdersText.clickHint.of(context),
+            'payme' => OrdersText.paymeHint.of(context),
+            'uzum' => OrdersText.uzumHint.of(context),
+            'alifpay' => OrdersText.alifpayHint.of(context),
+            _ => OrdersText.providerHint.fmt(context, {'p': name}),
+          };
     final radius = BorderRadius.circular(GdRadius.lg);
     return Semantics(
       identifier: 'pay.provider.$provider',

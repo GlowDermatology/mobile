@@ -134,6 +134,101 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('payment screen: Alifpay opens its hosted page', (tester) async {
+    final opened = <Uri>[];
+    final api = FakeOrdersApi(details: {10248: detail(awaitingJson())})
+      ..payWebUrl = 'https://checkout.alifpay.uz/?invoice=abc';
+    await pumpScreen(
+      tester,
+      const PaymentScreen(orderId: 10248),
+      api,
+      height: 1400,
+      settings: const PublicSettings({
+        'payment_providers': ['click', 'payme', 'uzum', 'alifpay'],
+        'payment_limits': {
+          'alifpay': {'min': 500, 'max': 200000000},
+        },
+      }),
+      overrides: [
+        paymentPageOpenerProvider.overrideWithValue((url) async {
+          opened.add(url);
+          return true;
+        }),
+      ],
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.text('Alifpay'));
+    await tester.pump();
+    expect(find.text('Alifpay orqali to‘lash'), findsOneWidget);
+    await tester.tap(find.text('Alifpay orqali to‘lash'));
+    await tester.pump();
+    await tester.pump();
+    expect(api.payCalls.single.$1, 'alifpay');
+    expect(opened, [Uri.parse('https://checkout.alifpay.uz/?invoice=abc')]);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('payment screen: Alifpay is disabled, with a reason, when the '
+      'total is outside its range', (tester) async {
+    final api = FakeOrdersApi(details: {10248: detail(awaitingJson())});
+    await pumpScreen(
+      tester,
+      const PaymentScreen(orderId: 10248),
+      api,
+      height: 1400,
+      settings: const PublicSettings({
+        'payment_providers': ['click', 'alifpay'],
+        'payment_limits': {
+          'alifpay': {'min': 500, 'max': 700000},
+        },
+      }),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Alifpay'), findsOneWidget);
+    expect(find.textContaining('Faqat'), findsOneWidget);
+    // The default stays on the usable provider; tapping the disabled card
+    // changes nothing.
+    await tester.tap(find.text('Alifpay'));
+    await tester.pump();
+    expect(find.text('Click orqali to‘lash'), findsOneWidget);
+    expect(find.text('Alifpay orqali to‘lash'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('payment screen: amount_out_of_range is shown, not swallowed', (
+    tester,
+  ) async {
+    final api = FakeOrdersApi(details: {10248: detail(awaitingJson())})
+      ..payError = const ApiException(
+        status: 409,
+        code: 'amount_out_of_range',
+        message: 'Boshqa to‘lov usulini tanlang.',
+        details: {'provider': 'alifpay', 'min': 500, 'max': 200000000},
+      );
+    await pumpScreen(
+      tester,
+      const PaymentScreen(orderId: 10248),
+      api,
+      height: 1400,
+      settings: _settingsWith(['click', 'alifpay']),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.text('Alifpay'));
+    await tester.pump();
+    await tester.tap(find.text('Alifpay orqali to‘lash'));
+    await tester.pump();
+    await tester.pump();
+    expect(api.payCalls.single.$1, 'alifpay');
+    expect(
+      find.textContaining('orqali bu summani to‘lab bo‘lmaydi'),
+      findsOneWidget,
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets(
     'payment screen: payment_in_progress on a switch reverts the radio',
     (tester) async {
