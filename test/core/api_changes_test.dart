@@ -248,6 +248,34 @@ void main() {
     expect(none.offeredFulfilments, ['pickup']);
   });
 
+  test('payment providers: Alifpay is kept, listed last', () {
+    const s = PublicSettings({
+      'payment_providers': ['click', 'payme', 'uzum', 'alifpay'],
+    });
+    expect(s.paymentProviders, ['click', 'payme', 'uzum', 'alifpay']);
+  });
+
+  test('payment_limits: parsed per provider, optional-safe', () {
+    const s = PublicSettings({
+      'payment_limits': {
+        'alifpay': {'min': 500, 'max': 200000000},
+        'octo': {'min': 1, 'max': 2},
+        'click': {'min': 'x'},
+      },
+    });
+    expect(s.paymentLimits.keys, ['alifpay']);
+    expect(s.paymentLimits['alifpay']!.min, 500);
+    expect(s.paymentLimits['alifpay']!.max, 200000000);
+    expect(s.paymentLimits['alifpay']!.allows(500), isTrue);
+    expect(s.paymentLimits['alifpay']!.allows(499), isFalse);
+    expect(const PublicSettings({}).paymentLimits, isEmpty);
+    expect(
+      const PublicSettings({'payment_limits': null}).paymentLimits,
+      isEmpty,
+    );
+    expect(const PublicSettings({'payment_limits': []}).paymentLimits, isEmpty);
+  });
+
   test('payment providers: Uzum is kept, unknown values are dropped', () {
     const all = PublicSettings({
       'payment_providers': ['click', 'payme', 'uzum'],

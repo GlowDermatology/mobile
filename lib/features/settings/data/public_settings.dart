@@ -4,7 +4,16 @@ import '../../../app/providers.dart';
 import '../../../core/network/json.dart';
 
 /// Payment providers this app can hand off to (`PaymentProvider`, contract §3).
-const knownPaymentProviders = {'click', 'payme', 'uzum'};
+const knownPaymentProviders = {'click', 'payme', 'uzum', 'alifpay'};
+
+/// Amount range (so'm, per charge) a provider takes (`payment_limits`, §2.4).
+class PaymentLimit {
+  const PaymentLimit({required this.min, required this.max});
+  final int min;
+  final int max;
+
+  bool allows(int amount) => amount >= min && amount <= max;
+}
 
 /// `GET settings/public/` (contract §2.4): contacts, legal texts and what the
 /// shop can do right now (payment providers, delivery, online sales).
@@ -25,7 +34,7 @@ class PublicSettings {
   int get reservationMinutes => asInt(raw['reservation_minutes'], 15);
 
   /// Online payment providers the shop offers now, in the server's order
-  /// (`click`, `payme`, `uzum`). Values this app does not know are dropped,
+  /// (`click`, `payme`, `uzum`, `alifpay`). Values this app does not know are dropped,
   /// so a provider added later on the server never reaches the picker or the
   /// checkout body.
   List<String> get paymentProviders {
@@ -34,6 +43,22 @@ class PublicSettings {
       for (final p in list)
         if (knownPaymentProviders.contains(p)) p,
     }.toList();
+  }
+
+  /// Per-provider amount ranges (`payment_limits`). A missing or malformed
+  /// key means no limits; entries for unknown providers or without a usable
+  /// range are dropped.
+  Map<String, PaymentLimit> get paymentLimits {
+    final out = <String, PaymentLimit>{};
+    asJson(raw['payment_limits']).forEach((provider, value) {
+      if (!knownPaymentProviders.contains(provider)) return;
+      final j = asJson(value);
+      final min = asIntOrNull(j['min']);
+      final max = asIntOrNull(j['max']);
+      if (min == null || max == null || min > max) return;
+      out[provider] = PaymentLimit(min: min, max: max);
+    });
+    return out;
   }
 
   bool get onlineSalesEnabled => raw['online_sales_enabled'] != false;

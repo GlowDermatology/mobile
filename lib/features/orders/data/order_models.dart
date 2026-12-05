@@ -28,6 +28,7 @@ String providerName(String? provider) => switch (provider) {
   'click' => 'Click',
   'payme' => 'Payme',
   'uzum' => 'Uzum',
+  'alifpay' => 'Alifpay',
   null || '' => '',
   _ => provider[0].toUpperCase() + provider.substring(1),
 };

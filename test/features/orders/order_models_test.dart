@@ -77,6 +77,7 @@ void main() {
     expect(providerName('payme'), 'Payme');
     expect(providerName(null), '');
     expect(providerName('uzum'), 'Uzum');
+    expect(providerName('alifpay'), 'Alifpay');
     expect(providerName('octo'), 'Octo');
     expect(providerName(''), '');
   });
