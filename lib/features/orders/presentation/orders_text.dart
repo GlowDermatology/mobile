@@ -98,6 +98,7 @@ abstract final class OrdersText {
     'Страница оплаты Uzum откроется в браузере; приложение Uzum Bank не нужно. Данные карты в приложении Glow Derma не вводятся.',
     'The Uzum payment page opens in your browser; the Uzum Bank app is not needed. Card details are never entered in the Glow Derma app.',
   );
+
   /// [safetyNote] for Alifpay: a hosted card page in the browser.
   static const alifpaySafetyNote = Tr(
     'Alifpay to‘lov sahifasi brauzerda ochiladi. Karta ma’lumotlari Glow Derma ilovasida kiritilmaydi.',
